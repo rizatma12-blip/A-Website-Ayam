@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Petualangan Pertumbuhan Ayam | Edukasi Interaktif</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* Mencegah teks terblokir saat klik, tetap nyaman */
+        }
+
+        body {
+            background: linear-gradient(145deg, #c8e8ff 0%, #9fd3f5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Comic Neue', system-ui, -apple-system, 'Fredoka One', 'Quicksand', sans-serif;
+            padding: 20px;
+        }
+
+        /* Kartu utama simulasi */
+        .simulation-card {
+            max-width: 900px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 72px 72px 60px 60px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), inset 0 1px 4px rgba(255, 255, 200, 0.8);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* Header ceria */
+        .header {
+            background: #f9b43a;
+            background: linear-gradient(135deg, #ffb347, #ff8c1a);
+            padding: 20px 28px;
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 0 #b45f1b;
+            border-bottom: 6px solid #ffde9c;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            letter-spacing: -0.5px;
+            word-break: break-word;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            font-weight: 500;
+            background: rgba(0,0,0,0.15);
+            display: inline-block;
+            padding: 4px 18px;
+            border-radius: 40px;
+            margin-top: 8px;
+        }
+
+        /* Area visual utama */
+        .visual-zone {
+            background: #fef3db;
+            margin: 20px 25px;
+            border-radius: 58px;
+            padding: 20px 20px 15px 20px;
+            box-shadow: inset 0 0 0 3px white, 0 12px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .canvas-container {
+            background: #fffaec;
+            border-radius: 48px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 320px;
+            position: relative;
+        }
+
+        /* Animasi bouncing untuk telur / ayam */
+        @keyframes gentleBounce {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .bounce-animation {
+            animation: gentleBounce 0.8s ease-in-out;
+        }
+
+        /* Animasi pecah telur (retakan) */
+        @keyframes eggCrack {
+            0% { transform: scale(1); opacity: 1; filter: brightness(1);}
+            50% { transform: scale(1.08); filter: brightness(1.2);}
+            100% { transform: scale(1); opacity: 1;}
+        }
+
+        .crack-effect {
+            animation: eggCrack 0.5s cubic-bezier(0.34, 1.2, 0.8, 1);
+        }
+
+        /* Gambar / representasi SVG bisa pakai emoji + background lucu, lebih ringan dan responsive */
+        .character {
+            font-size: 180px;
+            text-align: center;
+            line-height: 1.2;
+            filter: drop-shadow(8px 12px 12px rgba(0,0,0,0.2));
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        /* info langkah */
+        .step-info {
+            background: #fff0cf;
+            margin: 5px 20px 15px 20px;
+            padding: 15px 20px;
+            border-radius: 48px;
+            text-align: center;
+            border-left: 12px solid #ffaa33;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .step-info h3 {
+            color: #d45a1c;
+            font-size: 1.4rem;
+            margin-bottom: 6px;
+        }
+
+        .step-info p {
+            font-size: 1.05rem;
+            color: #3b2a1f;
+            font-weight: 500;
+        }
+
+        /* Tombol navigasi */
+        .button-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin: 10px 20px 30px 20px;
+        }
+
+        .btn {
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 60px;
+            background: #f5f5f5;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            box-shadow: 0 5px 0 #b0a088;
+            color: #4f2f10;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #b0a088;
+        }
+
+        .btn-primary {
+            background: #ffaa33;
+            color: white;
+            text-shadow: 0px 1px 0px #b45a1a;
+            box-shadow: 0 5px 0 #b4621a;
+        }
+
+        .btn-primary:hover {
+            background: #ff9c1a;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #b4621a;
+        }
+
+        .btn-secondary {
+            background: #6bc9ff;
+            color: #1e3b4f;
+            box-shadow: 0 5px 0 #2f6e8f;
+        }
+
+        .btn-secondary:hover {
+            background: #4bb5f0;
+            transform: translateY(-2px);
+        }
+
+        .btn-reset {
+            background: #f7bc6b;
+            color: #492a0e;
+            box-shadow: 0 5px 0 #b16224;
+        }
+
+        .progress-badge {
+            background: #ddc9a0;
+            margin: 0 25px 20px 25px;
+            border-radius: 50px;
+            padding: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #4c3518;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 16px;
+            background: #ffe1b3;
+            color: #865d2e;
+        }
+
+        @media (max-width: 550px) {
+            .character { font-size: 130px; }
+            .btn { padding: 8px 18px; font-size: 1rem; }
+            .header h1 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="simulation-card">
+    <div class="header">
+        <h1>🐣 Siklus Hidup Ayam 🐔</h1>
+        <p>✨ Dari Telur Kecil → Ayam Dewasa ✨</p>
+    </div>
+
+    <div class="visual-zone">
+        <div class="canvas-container" id="canvasContainer">
+            <div class="character" id="characterDisplay">🥚</div>
+        </div>
+    </div>
+
+    <div class="step-info" id="stepInfoBox">
+        <h3 id="stepTitle">🥚 Tahap 1: Telur</h3>
+        <p id="stepDescription">Induk ayam sedang mengerami telur dengan hangat. Di dalam telur, kehidupan mulai terbentuk.</p>
+    </div>
+
+    <div class="button-panel">
+        <button class="btn btn-primary" id="nextBtn">➡️ Langkah Selanjutnya</button>
+        <button class="btn btn-secondary" id="resetBtn">🔄 Ulangi Simulasi</button>
+        <button class="btn btn-reset" id="startBtn">🌟 Mulai Simulasi</button>
+    </div>
+    
+    <div class="progress-badge" id="progressText">
+        📍 Tahap 1 dari 4 : Telur → Ayam mengerami
+    </div>
+    <footer>
+        💡 Klik tombol "Langkah Selanjutnya" untuk melihat pertumbuhan ajaib ayam! Setiap tahap disertai penjelasan.
+    </footer>
+</div>
+
+<script>
+    // Mendefinisikan 4 tahapan pertumbuhan sesuai permintaan
+    // 0: Telur – ayam mengerami telur
+    // 1: Telur pecah – muncul anak ayam
+    // 2: Ayam kecil – bergerak & makan
+    // 3: Ayam besar – mulai berkembang biak
+    const stages = [
+        {
+            name: "🥚 Telur - Ayam Mengerami",
+            emoji: "🥚",
+            description: "🐔 Induk ayam dengan sabar mengerami telur. Telur hangat dan calon anak ayam mulai terbentuk di dalam cangkang.",
+            hint: "Telur utuh, induk ayam menjaganya setiap hari."
+        },
+        {
+            name: "🐣 Telur Pecah! Anak Ayam Lahir",
+            emoji: "🐣",
+            description: "Kreek... Cangkang retak! Anak ayam yang lucu keluar dari telur. Bulunya masih basah, tapi segera mengering. Selamat datang di dunia!",
+            hint: "Telur pecah dan anak ayam kecil muncul."
+        },
+        {
+            name: "🐤 Ayam Kecil – Aktif & Makan",
+            emoji: "🐤",
+            description: "Ayam kecil sudah bisa bergerak lincah, mengejar serangga kecil, dan memakan butiran-butiran jagung. Kicauannya riang!",
+            hint: "Bergerak kesana-kemari, belajar mematuk makanan."
+        },
+        {
+            name: "🐔 Ayam Besar – Dewasa & Berkembang Biak",
+            emoji: "🐔",
+            description: "Ayam telah tumbuh besar, bulu indah dan kokoknya nyaring (jika jantan) atau mulai bertelur (jika betina). Siap berkembang biak dan memulai siklus baru!",
+            hint: "Ayam dewasa bisa bertelur dan melanjutkan generasi."
+        }
+    ];
+
+    let currentStage = 0;      // 0-3
+    let animating = false;     // mencegah spam tombol saat animasi
+
+    // DOM elements
+    const characterDisplay = document.getElementById('characterDisplay');
+    const stepTitle = document.getElementById('stepTitle');
+    const stepDescription = document.getElementById('stepDescription');
+    const progressText = document.getElementById('progressText');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const startBtn = document.getElementById('startBtn');
+
+    // Fungsi untuk menambah efek bouncing pada karakter
+    function animateBounce() {
+        if (!characterDisplay) return;
+        characterDisplay.classList.remove('bounce-animation');
+        // force reflow untuk trigger ulang animasi
+        void characterDisplay.offsetWidth;
+        characterDisplay.classList.add('bounce-animation');
+        setTimeout(() => {
+            characterDisplay.classList.remove('bounce-animation');
+        }, 800);
+    }
+
+    // Efek crack khusus untuk stage 1 (telur pecah -> anak ayam) ketika transisi dari stage0 ke stage1
+    // Juga bisa animasi visual retak
+    function playCrackEffect() {
+        const container = document.getElementById('characterDisplay');
+        if (!container) return;
+        container.classList.remove('crack-effect');
+        void container.offsetWidth;
+        container.classList.add('crack-effect');
+        // kita juga ubah teks sejenak? Tapi biar efek visual aja.
+        // kita tambahkan audio tidak pakai, cukup visual
+        setTimeout(() => {
+            container.classList.remove('crack-effect');
+        }, 500);
+    }
+
+    // Fungsi utama update UI berdasarkan stage, dengan efek khusus untuk perpindahan
+    function updateUI(stage, withTransitionEffect = true) {
+        if (stage < 0) stage = 0;
+        if (stage > stages.length - 1) stage = stages.length - 1;
+        
+        const stageData = stages[stage];
+        // Update teks dan emoji
+        characterDisplay.innerText = stageData.emoji;
+        stepTitle.innerText = `📖 ${stageData.name}`;
+        stepDescription.innerText = stageData.description;
+        
+        // Update progress badge
+        const stageNumber = stage + 1;
+        let stageNameShort = "";
+        if (stage === 0) stageNameShort = "🥚 Telur (dierami)";
+        else if (stage === 1) stageNameShort = "🐣 Telur pecah → Anak ayam";
+        else if (stage === 2) stageNameShort = "🐤 Ayam kecil (aktif)";
+        else stageNameShort = "🐔 Ayam besar (berkembang biak)";
+        
+        progressText.innerHTML = `📍 Tahap ${stageNumber} dari 4 : ${stageNameShort}`;
+        
+        // Efek animasi saat perubahan (kecuali jika di-disable karena reset langsung)
+        if (withTransitionEffect) {
+            animateBounce();
+            // jika transisi menuju tahap 1 (dari telur ke pecah) efek retakan spesial
+            // kondisi: sebelumnya stage sekarang adalah 1 dan mungkin dari prev stage ? cek di pemanggil
+            // kita juga bisa panggil efek crack saat tertentu, lebih mudah dari tombol
+        }
+    }
+
+    // Fungsi untuk berpindah ke langkah selanjutnya dengan animasi dan penjelasan interaktif
+    function nextStep() {
+        if (animating) return;
+        
+        // Jika sudah di tahap akhir (ayam besar)
+        if (currentStage === stages.length - 1) {
+            // Beri feedback bahwa sudah di tahap akhir, tidak bisa next
+            const originalDesc = stepDescription.innerText;
+            stepDescription.innerText = "🎉 Selamat! Siklus pertumbuhan sudah lengkap. Tekan 'Ulangi Simulasi' untuk melihat dari awal lagi. 🎉";
+            setTimeout(() => {
+                if (currentStage === stages.length - 1) {
+                    stepDescription.innerText = originalDesc;
+                }
+            }, 1500);
+            // animasi bounce kecil biar tau
+            animateBounce();
+            return;
+        }
+        
+        animating = true;
+        
+        // Efek khusus jika akan berpindah dari telur (stage 0) ke pecah (stage 1) -> tambahan crack
+        const isEggToHatch = (currentStage === 0);
+        
+        // increment stage
+        const newStage = currentStage + 1;
+        
+        // jika dari telur ke anak ayam, mainkan efek crack sebelum update karakter
+        if (isEggToHatch) {
+            playCrackEffect();
+            // sedikit delay agar crack terlihat sebelum emoji berubah
+            setTimeout(() => {
+                currentStage = newStage;
+                updateUI(currentStage, true);
+                animating = false;
+                // tambahan pesan sugestif
+                const tempMsg = document.createElement('div');
+                // tidak perlu pop up, cukup info tambahan di description tidak permanen
+                stepDescription.innerText = stages[currentStage].description + " 🐣 Telah menetas! Selamat datang anak ayam!";
+                setTimeout(() => {
+                    if (currentStage === newStage)
+                        stepDescription.innerText = stages[currentStage].description;
+                }, 1800);
+            }, 280);
+        } else {
+            // transisi biasa
+            currentStage = newStage;
+            updateUI(currentStage, true);
+            animating = false;
+        }
+        
+        // Jika transisi biasa tidak pakai crack namun delay kecil agar animasi tetap halus
+        if (!isEggToHatch) {
+            // selesai, tidak perlu double handling
+        }
+        // Untuk kasus biasa, karena update sudah terjadi, kita pastikan animating false setelah updateUI selesai
+        if (!isEggToHatch) {
+            // sudah diset false di atas
+        }
+        // guard kalau misal ada kasus ganda
+        setTimeout(() => {
+            if (animating) animating = false;
+        }, 500);
+    }
+    
+    // Reset simulasi ke tahap awal (telur)
+    function resetSimulation() {
+        if (animating) return;
+        animating = true;
+        currentStage = 0;
+        updateUI(0, true);
+        // tambahan efek visual khusus reset
+        const container = document.getElementById('characterDisplay');
+        if (container) {
+            container.style.transform = "scale(1)";
+        }
+        // optional: deskripsi kembali ke awal
+        stepDescription.innerText = stages[0].description + " 🥚 Induk ayam setia mengerami. Klik selanjutnya untuk melihat telur menetas!";
+        setTimeout(() => {
+            if (currentStage === 0) {
+                stepDescription.innerText = stages[0].description;
+            }
+            animating = false;
+        }, 1000);
+        // animasi bounce
+        animateBounce();
+    }
+    
+    // Mulai simulasi (memastikan dari awal, seperti reset tetapi lebih friendly)
+    function startSimulation() {
+        if (animating) return;
+        // jika sudah di awal, tetap reset agar clean
+        if (currentStage !== 0) {
+            resetSimulation();
+        } else {
+            // sudah di awal, namun bisa memberi semangat dan animasi
+            animateBounce();
+            stepDescription.innerText = "🐔 Ayo mulai perjalanan! Klik 'Langkah Selanjutnya' untuk melihat telur menetas menjadi anak ayam.";
+            setTimeout(() => {
+                if (currentStage === 0) stepDescription.innerText = stages[0].description;
+            }, 2000);
+        }
+    }
+    
+    // Event listener tombol
+    nextBtn.addEventListener('click', nextStep);
+    resetBtn.addEventListener('click', resetSimulation);
+    startBtn.addEventListener('click', startSimulation);
+    
+    // Animasi tambahan ketika halaman dimuat: beri efek bounce lembut
+    window.addEventListener('load', () => {
+        // delay kecil agar elemen siap
+        setTimeout(() => {
+            animateBounce();
+            stepDescription.innerText = "🐔 Selamat datang di peternakan interaktif! Klik 'Mulai Simulasi' atau 'Langkah Selanjutnya' untuk belajar pertumbuhan ayam.";
+            // default stage 0, pastikan data benar
+            currentStage = 0;
+            updateUI(0, false);
+            stepDescription.innerText = stages[0].description + " 🌟 Klik tombol di bawah untuk melanjutkan petualangan!";
+            setTimeout(() => {
+                if (currentStage === 0) stepDescription.innerText = stages[0].description;
+            }, 3000);
+        }, 100);
+    });
+    
+    // Saat klik pada karakter, memberikan efek interaktif lucu (opsional)
+    characterDisplay.addEventListener('click', () => {
+        animateBounce();
+        // buat pesan singkat menggemaskan sesuai stage
+        let messages = [
+            "🥚 Telur ini hangat, sebentar lagi menetas!",
+            "🐣 Ciak ciak! Anak ayam baru lahir, lucu sekali!",
+            "🐤 Ayam kecil sedang belajar mematuk biji-bijian!",
+            "🐔 Ayam dewasa berkokok: Kukuruyuk! Siap bertelur lagi."
+        ];
+        const tooltipMsg = messages[currentStage];
+        const originalDesc = stepDescription.innerText;
+        stepDescription.innerText = "✨ " + tooltipMsg + " ✨";
+        setTimeout(() => {
+            if (stepDescription.innerText.includes(tooltipMsg)) {
+                stepDescription.innerText = stages[currentStage].description;
+            }
+        }, 1500);
+    });
+    
+    // penjelasan per langkah sudah ada di description, dan ketika klik langkah selanjutnya otomatis berganti penjelasan
+    // tambahan fitur: Jika user sudah di tahap akhir, pesan khusus untuk mengulang
+    // handle next jika di akhir dengan tombol tidak merusak state
+    // extra: validasi bahwa 'Telur pecah– telur muncul anak ayam' dan seterusnya sesuai requirement.
+    // Sudah mencakup : "Telur - ayam mengerami" (stage0), "Telur pecah – muncul anak ayam"(stage1), "Ayam kecil – sudah bisa bergerak dan makan"(stage2), "Ayam besar – sudah mulai berkembang biak"(stage3)
+    // Animasi sederhana: bounce & crack effect, juga transisi lembut.
+    // Tombol navigasi lengkap dengan "Mulai Simulasi" (start), "Langkah Selanjutnya", dan "Ulangi".
+    // Semua tanpa library eksternal.
+    
+    // Memastikan tidak ada konflik dengan resize / performa
+    console.log("Simulasi pertumbuhan ayam siap belajar!");
+</script>
+</body>
+</html>
